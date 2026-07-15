@@ -15,9 +15,14 @@ Two things worth knowing before you start, that aren't emphasized in the officia
 
 ## If You're Merging Configuration From Multiple Instances
 
-If the same application scope has been independently developed on more than one instance (for example, a shared base app with separate teams adding to it), export and convert each one independently first, following the official procedure linked above. Then compare the two resulting source trees to identify:
-- Content that exists in only one of them (safe to add, no overlap).
-- Content that exists in both but has different values (requires a judgment call about which version to keep, or whether to review each case individually).
+If the same application scope has been independently developed on more than one instance (for example, a shared base app with separate teams adding to it), export and convert each one independently first, following the official procedure linked above. This is not a `git merge`, and standard git tooling does not apply, for two concrete reasons:
+
+- **There's no shared history to merge against.** Each instance was independently `init`ed and `transform`ed from scratch, so the two resulting trees have no common ancestor commit. `git merge` and `git diff` operate on divergent history; there isn't any here, so you have to build your own comparison rather than relying on git's merge algorithm.
+- **The unit of comparison is record identity, not file text.** Every Fluent record's real identity is its underlying `sys_id`, resolved through the `Now.ID['key'] → sys_id` mapping in `keys.ts` (see [`fluent-constructs.md`](https://github.com/ServiceNow/ServiceNowDocs/blob/australia/markdown/application-development/servicenow-sdk/fluent-constructs.md) and the [keys.ts reference](https://servicenow.github.io/sdk/config/keys-file)). Two `.now.ts` files can look totally different as text (different key names, different file layout) while representing the exact same `sys_id`, which a line-based diff would wrongly flag as a full rewrite. Conversely, two records that read almost identically in code can be different `sys_id`s if each instance created them independently. Reconcile by matching `sys_id`/`keys.ts` entries across the two exports, not by diffing the generated TypeScript as text.
+
+Once you've matched records by identity, the two outcomes are:
+- A `sys_id` present in only one export (safe to add, no overlap).
+- A `sys_id` present in both but with different field values (requires a judgment call about which version to keep, or a case-by-case review).
 
 Decide your merge approach *before* combining anything, and validate the merged result with its own clean build before installing it anywhere.
 
