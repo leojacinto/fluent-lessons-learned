@@ -9,8 +9,8 @@ The official ServiceNow documentation already has a complete, authoritative proc
 
 This doc only covers what those official docs **don't** address: reconciling the same app exported from two different instances, and the in-platform alternative to the CLI. When resolving build errors for a specific component type (actions, subflows, AI agents, tables, etc.), consult the [servicenow.github.io/sdk API reference](https://servicenow.github.io/sdk/category/api-reference), the typed source of truth for each Fluent construct.
 
-Two things worth knowing before you start, that aren't emphasized in the official procedure:
-- **XML wins over Fluent on conflict.** If a metadata record exists as both raw XML in `metadata/` and converted Fluent code in `src/fluent/generated/`, the XML version takes precedence at install time. Remove the XML once it's converted, or your Fluent edits will be silently ignored.
+Two things worth double-checking as you go:
+- **XML wins over Fluent on conflict.** This is explicitly called out in [`developing-apps-guide`](https://servicenow.github.io/sdk/guides/developing-apps-guide): "Records that exist as both a fluent entity (`.now.ts` file) and an XML file in `metadata` will use the XML version on `build`. Remove converted XML files to avoid conflicts." Easy to miss since it's not in the step-by-step `convert-application-now-sdk.md` procedure, only in the separate developing-apps-guide, but it's documented, not a hidden gotcha.
 - **Not everything converts.** Metadata Snapshots (`sys_metadata_link`) and UX Assets (`sys_ux_lib_asset`) can't be represented as Fluent and are left behind as XML in `metadata/` regardless. That `metadata/` directory is not gitignored by default in the standard SDK scaffold, so any leftover XML gets committed to version control along with your Fluent source, not silently dropped.
 
 ## If You're Merging Configuration From Multiple Instances
